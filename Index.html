@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagramme d'accords de guitare</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3efe8;--fg:#222;--muted:#777;--panel:#fff;--accent:#c4552d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--fg:#eee;--muted:#aaa;--panel:#2a2927;--accent:#e8805a}}
+:root[data-theme="dark"]{--bg:#1b1a19;--fg:#eee;--muted:#aaa;--panel:#2a2927;--accent:#e8805a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.wrap{width:100%;max-width:360px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.card{background:#fff;color:#111;border-radius:16px;padding:14px 14px 8px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.banner{width:100%;border:none;border-bottom:2px solid #111;background:transparent;font-size:26px;font-weight:700;text-align:center;padding:6px 4px;color:#111;font-family:inherit;outline:none;border-radius:0}
+.banner:focus{border-color:#c4552d}
+.name{font-size:28px;font-weight:700;min-height:42px;padding:6px 4px;border-bottom:2px solid #111;word-break:break-word}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 4px;background:var(--panel);padding:10px;border-radius:14px}
+.ctrl span{font-size:15px}
+.ctrl b{min-width:28px;text-align:center;font-size:22px}
+button{font:inherit;font-size:20px;width:44px;height:44px;border-radius:12px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+button.clr{width:auto;padding:0 14px;font-size:15px;background:transparent;color:var(--fg);border:1px solid var(--muted)}
+.sug{background:var(--panel);border-radius:14px;padding:12px;margin-bottom:18px}
+.sug .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sug .none{font-size:14px;color:var(--muted);line-height:1.4}
+.sug .notes{font-size:14px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+button.chip{width:auto;height:auto;padding:8px 14px;font-size:20px;font-weight:700;background:transparent;color:var(--fg);border:2px solid var(--accent)}
+button.chip.first{background:var(--accent);color:#fff}
+button.tg{width:auto;height:auto;padding:4px 10px;font-size:14px;background:transparent;color:var(--fg);border:1px solid var(--muted);border-radius:8px}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Nom suggéré</h2>
+  <div class="sug" id="sug"></div>
+  <h2>Éditeur</h2>
+  <div class="card">
+    <input id="nm" class="banner" type="text" placeholder="Nom de l'accord (ex. Am7)" maxlength="24" autocomplete="off">
+    <div id="ed"></div>
+  </div>
+  <div class="ctrl">
+    <span>Frette de départ</span>
+    <button id="m" aria-label="Moins">−</button><b id="f">1</b><button id="p" aria-label="Plus">+</button>
+    <button class="clr" id="c">Effacer</button>
+  </div>
+  <p class="hint">Touche une corde sur une case pour poser un point (touche-le encore pour l'enlever). Touche au-dessus du manche pour alterner corde à vide (○) / muette (✕).</p>
+</div>
+
+<div class="wrap">
+  <h2>Pour la capture d'écran</h2>
+  <div class="card" id="cap">
+    <div class="name" id="nm2"></div>
+    <div id="out"></div>
+  </div>
+  <div class="ctrl" id="savebox" style="display:none;flex-direction:column">
+    <button class="clr" id="save" style="background:var(--accent);color:#fff;border:none;height:48px;font-size:16px">📷 Enregistrer en image</button>
+    <span id="msg" class="hint" style="margin:0"></span>
+    <img id="prev" alt="Diagramme d'accord" style="display:none;width:100%;max-width:300px;border-radius:12px;margin-top:6px">
+    
+  </div>
+</div>
+
+<script>
+var st={start:1,dots:[null,null,null,null,null,null],top:['','','','','','']};
+var X0=50,G=36,Y0=60,F=40;
+function draw(inter){
+  var h='<svg viewBox="0 0 260 290" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">';
+  for(var i=0;i<6;i++){
+    var y=Y0+i*F, w=(i===0&&st.start===1)?6:2;
+    h+='<line x1="'+X0+'" x2="'+(X0+5*G)+'" y1="'+y+'" y2="'+y+'" stroke="#111" stroke-width="'+w+'"/>';
+  }
+  for(var s=0;s<6;s++){
+    var x=X0+s*G;
+    h+='<line x1="'+x+'" x2="'+x+'" y1="'+Y0+'" y2="'+(Y0+5*F)+'" stroke="#111" stroke-width="2"/>';
+    if(st.top[s]==='o')h+='<circle cx="'+x+'" cy="40" r="7" fill="none" stroke="#111" stroke-width="2.5"/>';
+    if(st.top[s]==='x')h+='<path d="M'+(x-6)+' 34L'+(x+6)+' 46M'+(x+6)+' 34L'+(x-6)+' 46" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>';
+    if(st.dots[s]!==null)h+='<circle cx="'+x+'" cy="'+(Y0+st.dots[s]*F+F/2)+'" r="13" fill="#111"/>';
+  }
+  h+='<text x="26" y="'+(Y0+F/2+8)+'" font-size="24" font-weight="700" text-anchor="middle" fill="#111">'+st.start+'</text>';
+  if(inter){
+    for(var s=0;s<6;s++){
+      var x=X0+s*G;
+      h+='<rect data-s="'+s+'" data-r="t" x="'+(x-18)+'" y="18" width="36" height="40" fill="transparent" style="cursor:pointer"/>';
+      for(var r=0;r<5;r++)h+='<rect data-s="'+s+'" data-r="'+r+'" x="'+(x-18)+'" y="'+(Y0+r*F)+'" width="36" height="'+F+'" fill="transparent" style="cursor:pointer"/>';
+    }
+  }
+  return h+'</svg>';
+}
+var OPEN=[40,45,50,55,59,64],SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var flat=false;
+function nn(i){return (flat?FL:SH)[i];}
+var TPL=[['',[0,4,7]],['m',[0,3,7]],['5',[0,7]],['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['sus4',[0,5,7]],['sus2',[0,2,7]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['add9',[0,2,4,7]],['m(add9)',[0,2,3,7]],['dim',[0,3,6]],['aug',[0,4,8]],['9',[0,2,4,7,10]],['maj9',[0,2,4,7,11]],['m9',[0,2,3,7,10]],['7sus4',[0,5,7,10]],['m7b5',[0,3,6,10]],['dim7',[0,3,6,9]],['mMaj7',[0,3,7,11]],['add11',[0,4,5,7]],['m(add11)',[0,3,5,7]],['7sus2',[0,2,7,10]],['6/9',[0,2,4,7,9]],['m6/9',[0,2,3,7,9]],['7#5',[0,4,8,10]],['7b5',[0,4,6,10]],['7b9',[0,1,4,7,10]],['7#9',[0,3,4,7,10]],['13',[0,4,7,9,10]],['11',[0,2,5,7,10]],['9sus4',[0,2,5,7,10]],['m11',[0,2,3,5,7,10]],['maj7#11',[0,4,6,7,11]]];
+function played(){
+  var m=[],s;
+  for(s=0;s<6;s++){
+    if(st.dots[s]!==null)m.push(OPEN[s]+st.start+st.dots[s]);
+    else if(st.top[s]==='o')m.push(OPEN[s]);
+  }
+  return m;
+}
+function suggest(m){
+  var pcs=[];
+  m.forEach(function(n){var p=n%12;if(pcs.indexOf(p)<0)pcs.push(p);});
+  if(pcs.length<2)return [];
+  var bass=Math.min.apply(null,m)%12,best={};
+  pcs.forEach(function(root){
+    var set=pcs.map(function(p){return (p-root+12)%12;}).sort(function(a,b){return a-b;}).join(',');
+    TPL.forEach(function(t,i){
+      var iv=t[1],opts=[[iv.join(','),0]];
+      if(iv.length>=4&&iv.indexOf(7)>=0)opts.push([iv.filter(function(x){return x!==7;}).join(','),15]);
+      opts.forEach(function(o){
+        if(o[0]!==set)return;
+        var nm=nn(root)+t[0];if(root!==bass)nm+='/'+nn(bass);
+        var sc=(root===bass?0:40)+i*2+o[1];
+        if(!(nm in best)||best[nm]>sc)best[nm]=sc;
+      });
+    });
+  });
+  return Object.keys(best).sort(function(a,b){return best[a]-best[b];}).slice(0,6);
+}
+function renderSug(){
+  var box=document.getElementById('sug'),m=played(),r=m.length<2?null:suggest(m);
+  box.innerHTML='';
+  var chips=document.createElement('div');chips.className='chips';
+  if(!r||!r.length){
+    var d=document.createElement('span');d.className='none';
+    d.textContent=r===null?'Pose au moins 2 notes sur le manche pour voir un nom.':(new Set(m.map(function(n){return n%12;})).size<3?"Ajoute une note pour préciser l'accord.":"Aucun accord courant reconnu. Essaie d'ajouter ou de retirer une note.");
+    chips.appendChild(d);
+  }else r.forEach(function(n,i){
+    var b=document.createElement('button');b.className='chip'+(i===0?' first':'');
+    b.textContent=n;b.setAttribute('data-n',n);chips.appendChild(b);
+  });
+  box.appendChild(chips);
+  var row=document.createElement('div');row.className='notes';
+  var seen=[];m.sort(function(a,b){return a-b;}).forEach(function(n){var x=nn(n%12);if(seen.indexOf(x)<0)seen.push(x);});
+  var t=document.createElement('span');t.textContent=seen.length?'Notes : '+seen.join(' · '):'';
+  var tg=document.createElement('button');tg.className='tg';tg.id='tg';tg.textContent=flat?'♭ → ♯':'♯ → ♭';
+  row.appendChild(t);row.appendChild(tg);box.appendChild(row);
+}
+document.getElementById('sug').addEventListener('click',function(e){
+  if(e.target.id==='tg'){flat=!flat;render();return;}
+  var n=e.target.getAttribute&&e.target.getAttribute('data-n');
+  if(n){document.getElementById('nm').value=n;render();}
+});
+function render(){
+  renderSug();
+  document.getElementById('ed').innerHTML=draw(true);
+  document.getElementById('out').innerHTML=draw(false);
+  document.getElementById('nm2').textContent=document.getElementById('nm').value||'\u00a0';
+  document.getElementById('f').textContent=st.start;
+}
+document.getElementById('ed').addEventListener('click',function(e){
+  var t=e.target;if(!t.dataset||t.dataset.s===undefined)return;
+  var s=+t.dataset.s;
+  if(t.dataset.r==='t'){
+    st.top[s]=st.top[s]===''?'o':(st.top[s]==='o'?'x':'');
+    st.dots[s]=null;
+  }else{
+    var r=+t.dataset.r;
+    st.dots[s]=(st.dots[s]===r)?null:r;
+    st.top[s]='';
+  }
+  render();
+});
+document.getElementById('p').onclick=function(){if(st.start<20){st.start++;render();}};
+document.getElementById('m').onclick=function(){if(st.start>1){st.start--;render();}};
+document.getElementById('c').onclick=function(){st.dots=[null,null,null,null,null,null];st.top=['','','','','',''];render();};
+document.getElementById('nm').addEventListener('input',render);
+render();
+
+function toCanvas(){
+  var S=3,W=300,H=360,c=document.createElement('canvas');
+  c.width=W*S;c.height=H*S;
+  var x=c.getContext('2d');x.scale(S,S);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#111';x.strokeStyle='#111';x.lineCap='round';
+  var name=document.getElementById('nm').value;
+  x.font='700 28px system-ui,sans-serif';x.textAlign='center';
+  x.fillText(name,150,42,260);
+  x.lineWidth=2;x.beginPath();x.moveTo(20,56);x.lineTo(280,56);x.stroke();
+  x.translate(20,66);
+  var i,s,px;
+  for(i=0;i<6;i++){x.lineWidth=(i===0&&st.start===1)?6:2;x.beginPath();x.moveTo(X0,Y0+i*F);x.lineTo(X0+5*G,Y0+i*F);x.stroke();}
+  for(s=0;s<6;s++){
+    px=X0+s*G;x.lineWidth=2;
+    x.beginPath();x.moveTo(px,Y0);x.lineTo(px,Y0+5*F);x.stroke();
+    if(st.top[s]==='o'){x.lineWidth=2.5;x.beginPath();x.arc(px,40,7,0,6.2832);x.stroke();}
+    if(st.top[s]==='x'){x.lineWidth=2.5;x.beginPath();x.moveTo(px-6,34);x.lineTo(px+6,46);x.moveTo(px+6,34);x.lineTo(px-6,46);x.stroke();}
+    if(st.dots[s]!==null){x.beginPath();x.arc(px,Y0+st.dots[s]*F+F/2,13,0,6.2832);x.fill();}
+  }
+  x.font='700 24px system-ui,sans-serif';x.textAlign='center';
+  x.fillText(String(st.start),26,Y0+F/2+8);
+  return c;
+}
+(async function(){
+  var box=document.getElementById('savebox'),msg=document.getElementById('msg'),dl=null;
+  box.style.display='flex';
+  try{if(window.claude)dl=await claude.use('downloads');}catch(e){}
+  document.getElementById('save').onclick=function(){
+    var c=toCanvas();
+    c.toBlob(async function(b){
+      var n=(document.getElementById('nm').value||'accord').trim().replace(/[^\w\-#+]+/g,'_')||'accord';
+      var fn='accord-'+n+'.png';
+      if(dl&&b){
+        try{await dl.save({filename:fn,data:b});msg.textContent='Image prête \u2714';return;}
+        catch(e){if(e&&e.code==='declined'){msg.textContent='Enregistrement annulé.';return;}}
+      }
+      var url=c.toDataURL('image/png');
+      var img=document.getElementById('prev');img.src=url;img.style.display='block';
+      try{var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();}catch(e){}
+      msg.textContent="Si rien ne se télécharge, appuie longuement sur l'image ci-dessous pour l'enregistrer.";
+    },'image/png');
+  };
+})();
+</script>
+</body>
+</html>
